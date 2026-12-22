@@ -8,6 +8,7 @@
   let currentUser = null;
   let records = [];
   let toastTimer = null;
+  let sessionCheckInProgress = false;
 
   const RECIPIENT_OPTIONS = [
     'Kasijianbang Dik', 'Kasijianbang Lat', 'Pasijianbang Kur',
@@ -283,7 +284,7 @@
   function setUser(user) {
     currentUser = user;
     if (user) {
-      $('userName').textContent = user.email ? user.email.split('@')[0] : 'Pengguna';
+      $('userName').textContent = user.profile?.full_name || (user.email ? user.email.split('@')[0] : 'Pengguna');
       $('userEmail').textContent = user.email || '';
       $('userAvatar').textContent = (user.email || 'U').charAt(0).toUpperCase();
     }
@@ -308,9 +309,10 @@
     db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
     const { data } = await db.auth.getSession();
     if (data?.session?.user) await enterOnlineApp(data.session.user);
-    db.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) enterOnlineApp(session.user);
-      else {
+    db.auth.onAuthStateChange((event, session) => {
+      if (session?.user && ['SIGNED_IN', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
+        Promise.resolve().then(() => enterOnlineApp(session.user));
+      } else if (event === 'SIGNED_OUT' || !session?.user) {
         currentUser = null;
         $('appShell').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
         $('logoutBtn').classList.add('hidden');
@@ -318,11 +320,36 @@
     });
   }
   async function enterOnlineApp(user) {
-    setUser(user);
+    if (sessionCheckInProgress) return;
+    sessionCheckInProgress = true;
+    try {
+      const { data: profile, error } = await db.from('profiles')
+        .select('id, email, full_name, status, role').eq('id', user.id).maybeSingle();
+      if (error || !profile || profile.status !== 'approved') {
+        const message = profile?.status === 'pending'
+          ? 'Pendaftaran berhasil, tetapi akun masih menunggu persetujuan administrator Bagian Jianbang.'
+          : 'Akun belum memiliki persetujuan akses. Hubungi administrator SIMPADIS.';
+        await db.auth.signOut();
+        $('loginError').textContent = message;
+        return;
+      }
+      setUser({ ...user, email: profile.email || user.email, profile });
+      $('loginError').textContent = '';
+      $('signupMessage').classList.add('hidden');
+      $('loginScreen').classList.add('hidden'); $('appShell').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+      await loadRecords();
+    } finally {
+      sessionCheckInProgress = false;
+    }
+  }
+  function showAuthMode(mode) {
+    const signup = mode === 'signup';
+    $('loginForm').classList.toggle('hidden', signup);
+    $('signupForm').classList.toggle('hidden', !signup);
+    $('showSignupBtn').classList.toggle('hidden', signup);
     $('loginError').textContent = '';
-    $('loginScreen').classList.add('hidden'); $('appShell').classList.remove('hidden');
-    $('logoutBtn').classList.remove('hidden');
-    await loadRecords();
+    $('signupMessage').classList.add('hidden');
   }
 
   document.addEventListener('click', async (event) => {
@@ -346,13 +373,45 @@
   $('searchInput').addEventListener('input', renderAll);
   $('statusFilter').addEventListener('change', renderAll);
   $('exportBtn').addEventListener('click', exportCsv);
+  $('showSignupBtn').addEventListener('click', () => showAuthMode('signup'));
+  $('showLoginBtn').addEventListener('click', () => showAuthMode('login'));
   $('loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     $('loginError').textContent = '';
     const button = event.submitter; if (button) button.disabled = true;
-    const { error } = await db.auth.signInWithPassword({ email: $('loginEmail').value.trim(), password: $('loginPassword').value });
-    if (error) $('loginError').textContent = error.message;
-    if (button) button.disabled = false;
+    try {
+      const { error } = await db.auth.signInWithPassword({ email: $('loginEmail').value.trim(), password: $('loginPassword').value });
+      if (error) $('loginError').textContent = error.message;
+    } catch (error) { $('loginError').textContent = error.message || 'Login gagal. Coba kembali.'; }
+    finally { if (button) button.disabled = false; }
+  });
+  $('signupForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('loginError').textContent = '';
+    $('signupMessage').classList.add('hidden');
+    const name = $('signupName').value.trim();
+    const email = $('signupEmail').value.trim();
+    const password = $('signupPassword').value;
+    const confirm = $('signupPasswordConfirm').value;
+    if (password.length < 8) { $('loginError').textContent = 'Kata sandi minimal 8 karakter.'; return; }
+    if (password !== confirm) { $('loginError').textContent = 'Ulangi kata sandi belum sama.'; return; }
+    const button = event.submitter; if (button) { button.disabled = true; button.textContent = 'Mendaftarkan...'; }
+    try {
+      const { data, error } = await db.auth.signUp({
+        email, password,
+        options: { data: { full_name: name }, emailRedirectTo: window.location.href.split('#')[0] }
+      });
+      if (error) throw error;
+      $('signupMessage').textContent = data?.session
+        ? 'Pendaftaran diterima. Akun Anda menunggu persetujuan administrator sebelum dapat mengakses data.'
+        : 'Pendaftaran berhasil. Silakan cek email untuk verifikasi, lalu tunggu persetujuan administrator Bagian Jianbang.';
+      $('signupMessage').classList.remove('hidden');
+      $('signupForm').reset();
+    } catch (error) {
+      $('loginError').textContent = error.message || 'Pendaftaran gagal. Periksa kembali data Anda.';
+    } finally {
+      if (button) { button.disabled = false; button.innerHTML = 'Daftar akun <span>→</span>'; }
+    }
   });
   $('logoutBtn').addEventListener('click', async () => {
     if (onlineMode && db) await db.auth.signOut();

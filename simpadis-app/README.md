@@ -1,60 +1,74 @@
 # SIMPADIS — Bagian Jianbang
 
-Aplikasi web responsif untuk pencatatan dan pengelolaan lembar disposisi Bagian Pengkajian dan Pengembangan. Tampilan formulir mengadaptasi kolom pada foto lembar disposisi yang diberikan.
+Aplikasi web responsif untuk pencatatan dan pengelolaan lembar disposisi Bagian Pengkajian dan Pengembangan. Tampilan formulir mengadaptasi lembar disposisi pada foto yang diberikan.
 
 ## Fitur
 
-- Tampilan ringkasan: total, baru, diproses, dan selesai.
-- Input data surat: nomor agenda, pengirim, nomor/tanggal surat, tanggal dan jam terima.
-- Tujuan penerusan, perihal, pilihan pejabat/staf, dan arahan disposisi.
-- Catatan Kabagjianbang, catatan Kasijianbang Dik/Lat, serta penyelesaian.
-- Pencarian, filter status, ubah, hapus, dan ekspor CSV.
-- Cetak lembar disposisi A4.
-- Tampilan menyesuaikan layar HP dan PC.
-- Mode pratinjau lokal untuk mencoba tampilan sebelum menghubungkan database.
-- Mode online bersama menggunakan Supabase Auth + PostgreSQL dengan Row Level Security.
+- Ringkasan jumlah disposisi: baru, diproses, dan selesai.
+- Input surat masuk dan penerusan disposisi.
+- Pilihan pejabat/staf dan arahan disposisi.
+- Catatan Kabagjianbang, Kasijianbang Dik/Lat, dan penyelesaian.
+- Pencarian, filter status, ubah, hapus, ekspor CSV, dan cetak A4.
+- Tampilan responsif untuk PC dan HP.
+- Pendaftaran akun mandiri dengan status menunggu persetujuan admin.
+- Login email/kata sandi dan database bersama melalui Supabase.
 
-## A. Mode pratinjau
+## 1. Menyiapkan Supabase (database dan akun)
 
-1. Buka `index.html` di browser atau unggah file proyek ke hosting.
-2. Jika `config.js` masih kosong, aplikasi berjalan dalam Mode Pratinjau.
-3. Data pada mode ini hanya berada di local storage browser/perangkat tersebut. Data tidak tersinkron ke perangkat lain.
-
-## B. Menyiapkan database online gratis di Supabase
-
-1. Buat akun dan proyek di [Supabase](https://supabase.com/). Pilih region yang dekat dengan pengguna, misalnya Singapore bila tersedia.
-2. Buka **SQL Editor**, lalu jalankan seluruh isi file `supabase.sql`.
-3. Buka **Project Settings → API** (atau bagian API Keys pada dashboard versi terbaru), salin **Project URL** dan **anon/publishable key**.
-4. Buka `config.js`, lalu isi:
+1. Buat akun dan proyek di [Supabase](https://supabase.com/). Pilih region terdekat yang tersedia, misalnya Singapore.
+2. Di dashboard Supabase, buka **SQL Editor → New query**. Salin seluruh isi file `supabase.sql`, lalu tekan **Run**. Skrip membuat tabel profil, tabel disposisi, dan aturan akses.
+3. Buka **Project Settings → API** (atau bagian API Keys pada dashboard), salin **Project URL** dan **publishable/anon key**.
+4. Buka file `config.js`, lalu isi dua nilai tersebut:
 
    ```js
    window.APP_CONFIG = {
      supabaseUrl: "https://PROJECT-ID.supabase.co",
-     supabaseAnonKey: "ANON_ATAU_PUBLISHABLE_KEY"
+     supabaseAnonKey: "PUBLISHABLE_ATAU_ANON_KEY"
    };
    ```
 
-5. Jangan pernah menggunakan `service_role` key di browser atau mengunggahnya ke GitHub.
-6. Di Supabase, buka **Authentication → Settings** dan nonaktifkan pendaftaran pengguna baru (sign-ups), agar orang luar tidak dapat membuat akun sendiri. Setelah itu buka **Authentication → Users** dan buat akun untuk personel yang memang diberi akses. Aplikasi ini tidak menyediakan pendaftaran publik.
-7. Setelah konfigurasi terisi, aplikasi akan meminta email dan kata sandi. Pengguna yang berhasil login dapat melihat dan mengelola data bersama.
+5. **Jangan pernah** menaruh `service_role` key atau secret key di `config.js`, GitHub, maupun browser.
+6. Buka **Authentication → Providers → Email** dan pastikan pendaftaran email diaktifkan. Aktifkan konfirmasi email agar alamat email pengguna diverifikasi.
+7. Setelah alamat GitHub Pages tersedia, buka **Authentication → URL Configuration**. Isi **Site URL** dengan alamat aplikasi dan tambahkan alamat yang sama pada **Redirect URLs**.
 
-**Hak akses bawaan:** semua akun yang berhasil login dapat membaca, menambah, mengubah, dan menghapus semua disposisi. Buat akun hanya untuk personel yang berwenang. Bila diperlukan pembatasan hak akses per jabatan/unit, kebijakan RLS perlu disesuaikan sebelum dipakai operasional.
+### Membuat administrator pertama
 
-## C. Menerbitkan aplikasi melalui GitHub Pages
+1. Setelah aplikasi online dan konfigurasi Supabase aktif, buka aplikasi lalu pilih **Daftar di sini**. Daftarkan akun email milik personel yang ditunjuk sebagai administrator pertama.
+2. Lakukan verifikasi email bila diminta, kemudian tunggu sampai profil dibuat.
+3. Di Supabase, buka **Table Editor → profiles**. Cari baris dengan email administrator pertama tersebut.
+4. Ubah kolom `status` menjadi `approved` dan kolom `role` menjadi `admin`, lalu simpan.
+5. Kembali ke aplikasi dan login. Akun administrator sekarang dapat menggunakan SIMPADIS.
 
-1. Buat repository baru di GitHub, misalnya `simpadis-bagjianbang`.
-2. Untuk akun GitHub Free, siapkan repository **Public** agar bisa menggunakan GitHub Pages.
-3. Unggah semua isi folder proyek ini ke root repository. Pastikan `index.html`, `styles.css`, `app.js`, dan `config.js` berada sejajar di root.
-4. Buka **Settings → Pages**.
-5. Pada **Build and deployment**, pilih **Deploy from a branch**.
-6. Pilih branch `main` dan folder `/(root)`, lalu tekan **Save**.
-7. Tunggu proses deployment selesai. GitHub akan menampilkan alamat seperti `https://USERNAME.github.io/simpadis-bagjianbang/`.
-8. Bagikan alamat tersebut kepada personel yang diberi akses. Masing-masing login memakai akun yang telah dibuat administrator Supabase.
+### Menyetujui pendaftaran pengguna berikutnya
 
-## Catatan keamanan dan penggunaan
+1. Personel membuka aplikasi dan memilih **Daftar di sini**, lalu mengisi nama, email, dan kata sandi.
+2. Jika konfirmasi email aktif, personel harus membuka tautan verifikasi dari email terlebih dahulu.
+3. Administrator membuka **Supabase → Table Editor → profiles**, memeriksa identitas/otorisasi pendaftar, lalu mengubah `status` dari `pending` menjadi `approved`. Untuk menolak, ubah menjadi `rejected`.
+4. Setelah disetujui, pengguna bisa login memakai email dan kata sandi yang didaftarkan.
 
-- GitHub Pages menerbitkan situs secara publik. Source code dan konfigurasi URL/anon key dapat terlihat publik. Keamanan data harus ditegakkan di Supabase melalui Auth dan RLS.
+**Penting:** pendaftar baru otomatis berstatus `pending`. Mereka tidak dapat membaca, menambah, mengubah, atau menghapus disposisi sebelum status disetujui. Saat ini semua akun berstatus `approved` mempunyai hak CRUD yang sama terhadap seluruh data disposisi; pembatasan berdasarkan jabatan/unit belum diterapkan.
+
+## 2. Menerbitkan aplikasi melalui GitHub Pages dan mendapatkan link
+
+1. Login ke [GitHub](https://github.com/) atau buat akun.
+2. Klik **New repository**. Beri nama, misalnya `simpadis-bagjianbang`. Untuk akun GitHub Free, pilih **Public** agar dapat menggunakan GitHub Pages.
+3. Unggah **seluruh isi folder proyek** ke root repository. Pastikan `index.html`, `styles.css`, `app.js`, `config.js`, dan `supabase.sql` berada di tingkat paling atas, bukan di dalam subfolder tambahan.
+4. Buka repository → **Settings → Pages**.
+5. Pada **Build and deployment**, pilih **Deploy from a branch**. Pilih branch `main` dan folder `/(root)`, lalu tekan **Save**.
+6. Tunggu deployment selesai. GitHub akan menampilkan alamat dengan pola `https://USERNAME.github.io/simpadis-bagjianbang/`. Ganti `USERNAME` dengan username GitHub Anda.
+7. Salin alamat tersebut dan bagikan melalui WhatsApp/email kepada personel yang perlu mengakses. Semua orang bisa membuka halaman login/pendaftaran, tetapi hanya akun yang disetujui yang bisa membuka data disposisi.
+8. Masukkan alamat yang sama pada Supabase **Authentication → URL Configuration** seperti dijelaskan di atas.
+
+Panduan resmi: [GitHub Pages — publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) dan [Supabase — password-based authentication](https://supabase.com/docs/guides/auth/passwords).
+
+## 3. Mode pratinjau lokal
+
+Jika `config.js` belum diisi, aplikasi berjalan dalam mode pratinjau. Data hanya berada di local storage browser/perangkat tersebut dan tidak tersinkron ke perangkat lain. Mode ini untuk uji tampilan, bukan untuk penggunaan bersama.
+
+## Catatan keamanan dan kedinasan
+
+- GitHub Pages menerbitkan situs secara publik. Source code dan konfigurasi frontend dapat dilihat publik. Data disposisi dilindungi oleh login dan Row Level Security pada Supabase, bukan dengan menyembunyikan alamat situs.
+- Tautan aplikasi boleh dibagikan, tetapi jangan membagikan kata sandi akun. Setujui hanya personel yang memang berwenang.
 - Jangan memasukkan informasi yang diklasifikasikan, rahasia, atau data kedinasan yang dilarang disimpan pada layanan cloud pihak ketiga. Pastikan penggunaan GitHub/Supabase mendapat persetujuan sesuai kebijakan satuan.
-- Supabase Free memiliki batas kuota dan proyek dapat dijeda bila tidak aktif dalam periode tertentu. Free tier bukan jaminan layanan operasional dengan SLA atau backup otomatis.
-- File CSV dapat digunakan untuk ekspor arsip berkala. Simpan hasil ekspor pada media penyimpanan kedinasan yang disetujui.
-- Aplikasi ini merupakan prototipe awal. Lakukan uji coba dengan data contoh, cek kebijakan keamanan, dan validasi format administrasi sebelum digunakan untuk surat kedinasan sebenarnya.
+- Paket Supabase Free dapat menjeda proyek yang aktivitas databasenya terlalu rendah selama sekitar satu minggu. Periksa batas layanan/kuota terbaru sebelum mengandalkannya untuk operasional.
+- Aplikasi ini adalah prototipe awal. Uji dengan data contoh, lakukan backup/ekspor berkala, dan validasi alur serta hak akses sebelum digunakan untuk surat kedinasan sebenarnya.
