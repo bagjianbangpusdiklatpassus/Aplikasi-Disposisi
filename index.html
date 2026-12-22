@@ -29,12 +29,12 @@
         <label>Email aktif<input id="signupEmail" type="email" autocomplete="email" placeholder="nama@instansi.go.id" required /></label>
         <label>Kata sandi (minimal 8 karakter)<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Buat kata sandi" required /></label>
         <label>Ulangi kata sandi<input id="signupPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Ulangi kata sandi" required /></label>
-        <button class="btn btn-primary full" type="submit">Daftar akun <span>→</span></button>
+        <button class="btn btn-primary full" type="submit">Daftar akun staf <span>→</span></button>
         <button id="showLoginBtn" class="auth-switch" type="button">Sudah punya akun? <b>Masuk</b></button>
       </form>
       <p id="loginError" class="form-error" role="alert"></p>
       <p id="signupMessage" class="form-success hidden" role="status"></p>
-      <div class="auth-note">Akun baru harus disetujui administrator sebelum dapat melihat atau mengelola data disposisi.</div>
+      <div class="auth-note">Pendaftaran mandiri membuat akun staf berstatus menunggu persetujuan. Hak Kabag/Admin hanya diberikan oleh administrator.</div>
       <div class="login-foot"><span class="secure-dot"></span> Area terbatas · Akses pengguna terverifikasi</div>
     </div>
   </div>
@@ -48,12 +48,12 @@
       <div class="workspace-label">MENU UTAMA</div>
       <nav class="side-nav" aria-label="Navigasi utama">
         <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span> Ringkasan</button>
-        <button class="nav-item" data-page="records"><span class="nav-icon">▤</span> Data disposisi</button>
-        <button class="nav-item" data-page="new"><span class="nav-icon">＋</span> Buat disposisi</button>
+        <button class="nav-item" data-page="records"><span class="nav-icon">▤</span> Arsip & buku agenda</button>
+        <button class="nav-item" data-page="report" data-show-role="staf"><span class="nav-icon">＋</span> Laporkan surat</button>
       </nav>
       <div class="side-bottom">
-        <div class="side-note"><span class="note-icon">✦</span><div><b>Administrasi lebih tertib</b><p>Arsip disposisi dalam satu tempat dan mudah ditelusuri.</p></div></div>
-        <div class="profile-row"><div class="avatar" id="userAvatar">A</div><div class="profile-text"><b id="userName">Administrator</b><small id="userEmail">Mode pratinjau</small></div><button id="logoutBtn" class="icon-button logout hidden" title="Keluar" aria-label="Keluar">↪</button></div>
+        <div class="side-note"><span class="note-icon">✦</span><div><b>Administrasi lebih tertib</b><p>Surat masuk, disposisi, dan arsip dalam satu tempat.</p></div></div>
+        <div class="profile-row"><div class="avatar" id="userAvatar">A</div><div class="profile-text"><b id="userName">Administrator</b><small id="userEmail">Mode pratinjau</small><small id="userRoleLabel" class="role-label">ADMIN</small></div><button id="logoutBtn" class="icon-button logout hidden" title="Keluar" aria-label="Keluar">↪</button></div>
       </div>
     </aside>
 
@@ -66,57 +66,90 @@
 
       <section id="page-dashboard" class="page active-page">
         <div class="page-heading">
-          <div><p class="eyebrow">PUSDIKLATPASSUS KOPASSUS</p><h1>Ringkasan disposisi</h1><p class="muted">Pantau surat masuk dan tindak lanjut disposisi Bagian Jianbang.</p></div>
-          <button class="btn btn-primary" data-action="new">＋ Buat disposisi</button>
+          <div><p class="eyebrow">PUSDIKLATPASSUS KOPASSUS</p><h1>Ringkasan administrasi surat</h1><p class="muted" id="dashboardIntro">Pantau laporan surat masuk, disposisi, dan arsip Bagian Jianbang.</p></div>
+          <button class="btn btn-primary" data-action="report" data-show-role="staf">＋ Laporkan surat masuk</button>
         </div>
-        <div id="demoNotice" class="notice"><span class="notice-symbol">ⓘ</span><div><b>Mode pratinjau aktif</b><p>Data saat ini hanya tersimpan di browser/perangkat ini. Hubungkan Supabase agar data dapat digunakan bersama secara online.</p></div></div>
+        <div id="demoNotice" class="notice"><span class="notice-symbol">ⓘ</span><div><b>Mode pratinjau aktif</b><p>Data pada mode ini hanya tersimpan di perangkat. Hubungkan Supabase untuk penyimpanan dan berkas online bersama.</p></div></div>
         <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>Total disposisi</span><span class="stat-icon navy">▤</span></div><strong id="statTotal">0</strong><small>Seluruh surat tercatat</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Baru diterima</span><span class="stat-icon blue">◷</span></div><strong id="statNew">0</strong><small>Menunggu tindak lanjut</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Dalam proses</span><span class="stat-icon amber">↗</span></div><strong id="statProgress">0</strong><small>Sedang ditindaklanjuti</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">✓</span></div><strong id="statDone">0</strong><small>Telah diselesaikan</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Total surat masuk</span><span class="stat-icon navy">▤</span></div><strong id="statTotal">0</strong><small>Seluruh laporan tercatat</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Menunggu disposisi</span><span class="stat-icon blue">◷</span></div><strong id="statPending">0</strong><small>Belum ditangani Kabag</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Sudah didisposisi</span><span class="stat-icon amber">↗</span></div><strong id="statDisposed">0</strong><small>Sudah masuk alur tindak lanjut</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">✓</span></div><strong id="statDone">0</strong><small>Tindak lanjut selesai</small></article>
         </div>
-        <div class="section-heading"><div><h2>Disposisi terbaru</h2><p class="muted">Lima data disposisi terakhir yang tercatat.</p></div><button class="text-button" data-page="records">Lihat semua <span>→</span></button></div>
+        <div class="section-heading"><div><h2 id="recentHeading">Surat terbaru</h2><p class="muted">Data surat masuk terbaru yang tercatat di SIMPADIS.</p></div><button class="text-button" data-page="records">Buka arsip <span>→</span></button></div>
         <div id="recentList" class="record-list"></div>
       </section>
 
       <section id="page-records" class="page">
         <div class="page-heading">
-          <div><p class="eyebrow">ARSIP DIGITAL</p><h1>Data disposisi</h1><p class="muted">Cari, periksa, dan kelola seluruh lembar disposisi.</p></div>
-          <button class="btn btn-primary" data-action="new">＋ Buat disposisi</button>
+          <div><p class="eyebrow">ARSIP DIGITAL / BUKU AGENDA</p><h1>Arsip surat masuk</h1><p class="muted" id="recordsIntro">Seluruh surat yang dilaporkan staf dan hasil disposisi Kabag tersimpan di sini.</p></div>
+          <button id="refreshBtn" class="btn btn-outline">↻ Muat ulang</button>
         </div>
+        <div class="archive-summary" id="archiveSummary">Data arsip tersimpan terpusat di database online.</div>
         <div class="toolbar">
-          <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari nomor surat, pengirim, atau perihal..." /></div>
-          <select id="statusFilter" aria-label="Filter status"><option value="all">Semua status</option><option value="Baru">Baru</option><option value="Diproses">Diproses</option><option value="Selesai">Selesai</option></select>
-          <button id="exportBtn" class="btn btn-outline">↓ Ekspor CSV</button>
+          <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari nomor agenda, nomor surat, pengirim, atau perihal..." /></div>
+          <select id="stageFilter" aria-label="Filter proses"><option value="all">Semua proses</option><option value="Menunggu Disposisi">Menunggu disposisi</option><option value="Sudah Didisposisi">Sudah didisposisi</option></select>
+          <button id="exportBtn" class="btn btn-outline">↓ Ekspor buku agenda</button>
         </div>
         <div id="allRecords" class="record-list"></div>
       </section>
 
+      <section id="page-report" class="page">
+        <div class="page-heading form-heading">
+          <div><p class="eyebrow">FORMULIR STAF</p><h1>Pelaporan surat masuk</h1><p class="muted">Staf cukup mencatat identitas surat dan mengunggah foto atau PDF. Disposisi diisi oleh Kabagjianbang.</p></div>
+          <button class="btn btn-outline" data-page="records">← Riwayat laporan</button>
+        </div>
+        <form id="reportForm" class="disposition-form">
+          <div class="form-section">
+            <div class="form-section-head"><span class="section-number">01</span><div><h2>Identitas surat masuk</h2><p>Isi berdasarkan surat yang diterima.</p></div></div>
+            <div class="form-grid two-col">
+              <label>Terima dari / pengirim <input id="reportReceivedFrom" type="text" placeholder="Nama satuan / instansi / pengirim" required /></label>
+              <label>Nomor surat <input id="reportLetterNo" type="text" placeholder="Nomor surat masuk" required /></label>
+              <label>Tanggal surat <input id="reportLetterDate" type="date" /></label>
+              <label>Tanggal diterima <input id="reportReceivedDate" type="date" required /></label>
+              <label>Pukul diterima <input id="reportReceivedTime" type="time" /></label>
+              <label class="span-two">Perihal / pokok surat <textarea id="reportSubject" rows="3" placeholder="Tuliskan perihal surat secara singkat dan jelas..." required></textarea></label>
+              <label class="span-two">Catatan staf (opsional) <textarea id="reporterNote" rows="2" placeholder="Catatan penerimaan atau informasi awal untuk Kabagjianbang..."></textarea></label>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-head"><span class="section-number">02</span><div><h2>Lampiran surat</h2><p>Unggah hasil scan, foto, atau file PDF surat masuk.</p></div></div>
+            <div class="upload-panel">
+              <label class="upload-label" for="reportAttachment"><span class="upload-icon">↑</span><span><b>Pilih foto atau PDF surat</b><small>Format JPG, PNG, WEBP, atau PDF · Maksimal 10 MB</small></span></label>
+              <input id="reportAttachment" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required />
+              <div id="filePicked" class="file-picked">Belum ada file dipilih.</div>
+            </div>
+          </div>
+          <div class="form-actions"><span class="required-note">* Identitas surat dan lampiran wajib diisi.</span><div><button type="reset" class="btn btn-outline" id="resetReportBtn">Reset</button><button type="submit" class="btn btn-primary" id="submitReportBtn">Kirim laporan surat <span>→</span></button></div></div>
+        </form>
+      </section>
+
       <section id="page-new" class="page">
         <div class="page-heading form-heading">
-          <div><p class="eyebrow">LEMBAR DISPOSISI DIGITAL</p><h1 id="formTitle">Buat disposisi baru</h1><p class="muted">Lengkapi data surat dan arahan disposisi Kabagjianbang.</p></div>
-          <button class="btn btn-outline" data-page="records">← Kembali ke daftar</button>
+          <div><p class="eyebrow">FORMULIR KABAGJIANBANG</p><h1 id="formTitle">Pengisian disposisi</h1><p class="muted">Periksa surat yang dilaporkan staf, kemudian lengkapi arahan disposisi.</p></div>
+          <button class="btn btn-outline" data-page="records">← Kembali ke arsip</button>
         </div>
         <form id="dispositionForm" class="disposition-form">
           <input type="hidden" id="recordId" />
           <div class="form-section">
-            <div class="form-section-head"><span class="section-number">01</span><div><h2>Identitas surat</h2><p>Data penerimaan dan asal surat.</p></div></div>
+            <div class="form-section-head"><span class="section-number">01</span><div><h2>Identitas surat dari staf</h2><p>Data laporan staf ditampilkan untuk diperiksa dan tidak diubah pada tahap disposisi.</p></div></div>
             <div class="form-grid two-col">
-              <label>Nomor agenda <input id="agendaNo" type="text" placeholder="Contoh: 015 / 2026 / BAGJIANBANG" /></label>
-              <label>Terima dari <input id="receivedFrom" type="text" placeholder="Nama satuan / instansi / pengirim" /></label>
-              <label>Nomor surat <input id="letterNo" type="text" placeholder="Nomor surat masuk" /></label>
-              <label>Tanggal surat <input id="letterDate" type="date" /></label>
-              <label>Tanggal terima <input id="receivedDate" type="date" /></label>
-              <label>Pukul <input id="receivedTime" type="time" /></label>
+              <label>Nomor agenda <input id="agendaNo" type="text" placeholder="Diisi Kabag / petugas agenda" /></label>
+              <label>Terima dari <input id="receivedFrom" type="text" readonly /></label>
+              <label>Nomor surat <input id="letterNo" type="text" readonly /></label>
+              <label>Tanggal surat <input id="letterDate" type="date" readonly /></label>
+              <label>Tanggal terima <input id="receivedDate" type="date" readonly /></label>
+              <label>Pukul diterima <input id="receivedTime" type="time" readonly /></label>
+              <label class="span-two">Perihal <textarea id="subject" rows="2" readonly required></textarea></label>
+              <div class="span-two attachment-review"><div><b>Lampiran surat asli</b><small id="attachmentName">Tidak ada lampiran.</small></div><button type="button" class="btn btn-outline" id="openAttachmentBtn" disabled>↗ Lihat surat</button></div>
+              <div class="span-two reporter-note-box"><b>Catatan dari staf</b><p id="reporterNoteView">Tidak ada catatan.</p><small id="reporterIdentity"></small></div>
             </div>
           </div>
           <div class="form-section">
-            <div class="form-section-head"><span class="section-number">02</span><div><h2>Penerusan dan perihal</h2><p>Tentukan tujuan penerusan dan pokok surat.</p></div></div>
+            <div class="form-section-head"><span class="section-number">02</span><div><h2>Penerusan surat</h2><p>Data administrasi penerusan dan nomor agenda.</p></div></div>
             <div class="form-grid two-col">
               <label>Diteruskan kepada <input id="forwardedTo" type="text" placeholder="Nama / jabatan penerima" /></label>
               <label>Tanggal diteruskan <input id="forwardedDate" type="date" /></label>
-              <label class="span-two">Perihal <textarea id="subject" rows="2" placeholder="Tuliskan perihal atau pokok surat..." required></textarea></label>
             </div>
           </div>
           <div class="form-section">
@@ -163,25 +196,24 @@
               <label>Catatan Kabagjianbang <textarea id="noteKabag" rows="4" placeholder="Catatan / arahan Kabagjianbang..."></textarea></label>
               <label>Catatan Kasijianbang Dik/Lat <textarea id="noteKasi" rows="4" placeholder="Catatan Kasijianbang Dik/Lat..."></textarea><select id="kasiType" class="inline-select"><option value="Dik/Lat">Dik / Lat</option><option value="Dik">Dik</option><option value="Lat">Lat</option></select></label>
               <label class="span-two">Penyelesaian <textarea id="resolution" rows="2" placeholder="Isi hasil penyelesaian atau tindak lanjut..."></textarea></label>
-              <label>Status tindak lanjut <select id="status"><option value="Baru">Baru</option><option value="Diproses">Diproses</option><option value="Selesai">Selesai</option></select></label>
+              <label>Status tindak lanjut <select id="status"><option value="Diproses">Diproses</option><option value="Selesai">Selesai</option></select></label>
             </div>
           </div>
-          <div class="form-actions"><span class="required-note">* Perihal wajib diisi.</span><div><button type="button" class="btn btn-outline" id="resetFormBtn">Reset</button><button type="submit" class="btn btn-primary" id="saveBtn">Simpan disposisi <span>→</span></button></div></div>
+          <div class="form-actions"><span class="required-note">Pastikan lampiran dan identitas surat sudah diperiksa.</span><div><button type="button" class="btn btn-outline" data-page="records">Batal</button><button type="submit" class="btn btn-primary" id="saveBtn">Simpan disposisi <span>→</span></button></div></div>
         </form>
       </section>
 
-      <footer class="app-footer"><span>SIMPADIS <b>·</b> Bagian Pengkajian dan Pengembangan</span><span>Administrasi disposisi digital</span></footer>
+      <footer class="app-footer"><span>SIMPADIS <b>·</b> Bagian Pengkajian dan Pengembangan</span><span>Administrasi surat masuk dan disposisi digital</span></footer>
     </main>
     <nav class="mobile-nav" aria-label="Navigasi mobile">
       <button class="active" data-page="dashboard"><span class="micon">▦</span>Ringkasan</button>
-      <button data-page="records"><span class="micon">▤</span>Disposisi</button>
-      <button data-page="new"><span class="micon">＋</span>Buat baru</button>
+      <button data-page="records"><span class="micon">▤</span>Arsip</button>
+      <button data-page="report" data-show-role="staf"><span class="micon">＋</span>Lapor surat</button>
     </nav>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="printRoot" aria-hidden="true"></div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>

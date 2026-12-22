@@ -24,3 +24,32 @@
   object-position: center;
   border-radius: inherit;
 }
+
+/* SIMPADIS V3: workflow staf dan Kabag */
+.role-label{color:#e3c88f!important;font-size:8px!important;letter-spacing:1px;font-weight:800}
+.archive-summary{background:#edf3f7;border:1px solid #e0e8ef;color:#5c7183;border-radius:9px;padding:10px 13px;font-size:10px;margin:-10px 0 14px}
+.record-status-line{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.stage-badge{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.stage-waiting{background:#fff4df;color:#9a6515}
+.stage-done{background:#e7f5ee;color:#19764e}
+.status-badge{font-size:9px}
+.record-actions{flex-wrap:wrap;justify-content:flex-end}
+.primary-action{background:#142f48;color:#fff;border-color:#142f48}
+.primary-action:hover{background:#214866;color:#fff}
+.small-muted{color:#a2adb7;font-size:9px}
+.upload-panel{background:#f8fafc;border:1px dashed #b9c8d5;border-radius:12px;padding:18px}
+.upload-label{display:flex;align-items:center;gap:13px;cursor:pointer;color:#3d566d}
+.upload-label b{display:block;font-size:12px}
+.upload-label small{display:block;color:#8796a4;font-size:10px;margin-top:4px;font-weight:400}
+.upload-icon{width:42px;height:42px;background:#eaf1f6;border-radius:11px;display:grid;place-items:center;font-size:23px;color:#3e6c91}
+#reportAttachment{margin-top:13px;width:100%;font-size:11px;color:#607487}
+.file-picked{font-size:10px;color:#8795a2;margin-top:9px;padding:9px 10px;background:#fff;border:1px solid #e4eaf0;border-radius:7px;overflow-wrap:anywhere}
+.file-picked-active{color:#216b4b;border-color:#b9dfcc;background:#f2faf5}
+.attachment-review{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;background:#f5f8fa;border:1px solid #e5ebf0;border-radius:9px}
+.attachment-review b,.reporter-note-box b{display:block;font-size:10px;color:#43596c}
+.attachment-review small{display:block;font-size:9px;color:#8795a2;margin-top:4px;overflow-wrap:anywhere}
+.reporter-note-box{padding:12px 13px;background:#fffaf0;border:1px solid #f0e4c9;border-radius:9px}
+.reporter-note-box p{font-size:11px;color:#5f6f7d;white-space:pre-wrap;margin:6px 0}
+.reporter-note-box small{font-size:9px;color:#9a8a6c}
+input[readonly],textarea[readonly]{background:#f2f5f7!important;color:#647789!important;cursor:not-allowed}
+@media(max-width:760px){.record-actions{flex-direction:row;align-items:center;justify-content:flex-start}.record-card{align-items:flex-start}.record-main h3{white-space:normal}.attachment-review{align-items:flex-start;flex-direction:column}.attachment-review .btn{width:100%}.archive-summary{font-size:9px;line-height:1.5}}
